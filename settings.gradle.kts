@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Jjabgle"
+rootProject.name = "Google"
 include(":app")
