@@ -26,7 +26,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var topWhiteBar: View
 
-    private val prefs by lazy { getSharedPreferences("jjabgle_prefs", MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("google_prefs", MODE_PRIVATE) }
     private val longPressHandler = Handler(Looper.getMainLooper())
     private var longPressTriggered = false
 
