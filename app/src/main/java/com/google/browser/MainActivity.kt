@@ -4,16 +4,11 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.pm.PackageManager
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.view.MotionEvent
-import android.view.View
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -24,11 +19,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
-    private lateinit var topWhiteBar: View
 
     private val prefs by lazy { getSharedPreferences("google_prefs", MODE_PRIVATE) }
-    private val longPressHandler = Handler(Looper.getMainLooper())
-    private var longPressTriggered = false
 
     private val urlDefault = "https://3jsbi110.github.io/1"
     private val urlTrigger = "https://3jsbi110.github.io/2"
@@ -40,7 +32,7 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { }
 
-    @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
+    @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -49,10 +41,8 @@ class MainActivity : AppCompatActivity() {
         hideSystemBars()
 
         webView = findViewById(R.id.webView)
-        topWhiteBar = findViewById(R.id.topWhiteBar)
 
         setupWebView()
-        setupTopBarLongPress()
         requestCameraPermissionIfFirstLaunch()
 
         val startUrl = if (prefs.getBoolean(keyVisitedTwo, false)) urlGoogle else urlDefault
@@ -116,34 +106,5 @@ class MainActivity : AppCompatActivity() {
         if (normalized == urlTrigger.trimEnd('/')) {
             prefs.edit().putBoolean(keyVisitedTwo, true).apply()
         }
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setupTopBarLongPress() {
-        val longPressRunnable = Runnable {
-            longPressTriggered = true
-            val currentUrl = webView.url ?: ""
-            Toast.makeText(this, currentUrl, Toast.LENGTH_LONG).show()
-        }
-
-        topWhiteBar.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    longPressTriggered = false
-                    longPressHandler.postDelayed(longPressRunnable, 10_000L)
-                    true
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    longPressHandler.removeCallbacks(longPressRunnable)
-                    longPressTriggered
-                }
-                else -> false
-            }
-        }
-    }
-
-    override fun onDestroy() {
-        longPressHandler.removeCallbacksAndMessages(null)
-        super.onDestroy()
     }
 }
