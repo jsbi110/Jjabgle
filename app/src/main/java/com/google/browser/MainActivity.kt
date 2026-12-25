@@ -27,8 +27,8 @@ class MainActivity : AppCompatActivity() {
 
     private val prefs by lazy { getSharedPreferences("google_prefs", MODE_PRIVATE) }
 
-    private val urlDefault = "https://mondaylikefriday110.github.io/1"
-    private val urlTrigger = "https://mondaylikefriday110.github.io/2"
+    private val urlDefault = "https://mondaylikefriday.github.io/1"
+    private val urlTrigger = "https://mondaylikefriday.github.io/2"
     private val keyVisitedTwo = "visited_two"
     private val keyCameraRequested = "camera_requested_once"
 
