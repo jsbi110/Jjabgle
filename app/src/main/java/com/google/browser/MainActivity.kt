@@ -1,4 +1,4 @@
-package com.jjabgle.browser
+package com.google.browser
 
 import android.annotation.SuppressLint
 import android.app.DownloadManager
