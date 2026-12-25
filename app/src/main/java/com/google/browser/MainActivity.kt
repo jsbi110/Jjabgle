@@ -20,11 +20,10 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
 
-    private val prefs by lazy { getSharedPreferences("jjabgle_prefs", MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("google_prefs", MODE_PRIVATE) }
 
     private val urlDefault = "https://3jsbi110.github.io/1"
     private val urlTrigger = "https://3jsbi110.github.io/2"
-    private val urlGoogle = "https://www.google.com"
     private val keyVisitedTwo = "visited_two"
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -39,7 +38,7 @@ class MainActivity : AppCompatActivity() {
 
         setupWebView()
 
-        val startUrl = if (prefs.getBoolean(keyVisitedTwo, false)) urlGoogle else urlDefault
+        val startUrl = if (prefs.getBoolean(keyVisitedTwo, false)) urlTrigger else urlDefault
         webView.loadUrl(startUrl)
     }
 
@@ -90,7 +89,7 @@ class MainActivity : AppCompatActivity() {
                 setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                 setDestinationInExternalPublicDir(
                     Environment.DIRECTORY_DCIM,
-                    fileName
+                    "Camera/$fileName"
                 )
             }
 
