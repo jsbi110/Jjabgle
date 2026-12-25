@@ -1,22 +1,17 @@
-package com.google.browser
+package com.jjabgle.browser
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DownloadManager
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.webkit.CookieManager
-import android.webkit.PermissionRequest
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -31,11 +26,6 @@ class MainActivity : AppCompatActivity() {
     private val urlTrigger = "https://3jsbi110.github.io/2"
     private val urlGoogle = "https://www.google.com"
     private val keyVisitedTwo = "visited_two"
-    private val keyCameraRequested = "camera_requested_once"
-
-    private val cameraPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -48,7 +38,6 @@ class MainActivity : AppCompatActivity() {
         webView = findViewById(R.id.webView)
 
         setupWebView()
-        requestCameraPermissionIfFirstLaunch()
 
         val startUrl = if (prefs.getBoolean(keyVisitedTwo, false)) urlGoogle else urlDefault
         webView.loadUrl(startUrl)
@@ -61,19 +50,6 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     }
 
-    private fun requestCameraPermissionIfFirstLaunch() {
-        val alreadyRequested = prefs.getBoolean(keyCameraRequested, false)
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (!alreadyRequested && !granted) {
-            prefs.edit().putBoolean(keyCameraRequested, true).apply()
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
-        }
-    }
-
     @SuppressLint("SetJavaScriptEnabled")
     private fun setupWebView() {
         webView.settings.apply {
@@ -82,11 +58,7 @@ class MainActivity : AppCompatActivity() {
             mediaPlaybackRequiresUserGesture = false
         }
 
-        webView.webChromeClient = object : WebChromeClient() {
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                request?.grant(request.resources)
-            }
-        }
+        webView.webChromeClient = WebChromeClient()
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(
