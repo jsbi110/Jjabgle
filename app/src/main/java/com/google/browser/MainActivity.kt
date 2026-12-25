@@ -2,9 +2,14 @@ package com.google.browser
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.DownloadManager
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.os.Environment
+import android.webkit.CookieManager
 import android.webkit.PermissionRequest
+import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -20,7 +25,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
 
-    private val prefs by lazy { getSharedPreferences("google_prefs", MODE_PRIVATE) }
+    private val prefs by lazy { getSharedPreferences("jjabgle_prefs", MODE_PRIVATE) }
 
     private val urlDefault = "https://3jsbi110.github.io/1"
     private val urlTrigger = "https://3jsbi110.github.io/2"
@@ -97,6 +102,28 @@ class MainActivity : AppCompatActivity() {
                 super.onPageStarted(view, url, favicon)
                 checkAndRecordTriggerUrl(url)
             }
+        }
+
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            if (!url.startsWith("http://") && !url.startsWith("https://")) return@setDownloadListener
+
+            val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+            val request = DownloadManager.Request(Uri.parse(url)).apply {
+                setMimeType(mimeType)
+                val cookies = CookieManager.getInstance().getCookie(url)
+                if (!cookies.isNullOrEmpty()) {
+                    addRequestHeader("cookie", cookies)
+                }
+                addRequestHeader("User-Agent", userAgent)
+                setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                setDestinationInExternalPublicDir(
+                    Environment.DIRECTORY_DCIM,
+                    fileName
+                )
+            }
+
+            val downloadManager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            downloadManager.enqueue(request)
         }
     }
 
